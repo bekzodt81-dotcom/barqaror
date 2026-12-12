@@ -1,0 +1,10 @@
+{
+  "appId": "uz.barqaror.app",
+  "appName": "Barqaror",
+  "webDir": "www",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "CapacitorHttp": { "enabled": true },
+    "LocalNotifications": { "smallIcon": "ic_stat_notify", "iconColor": "#22c58b" }
+  }
+}
