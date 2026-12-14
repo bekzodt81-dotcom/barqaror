@@ -1,0 +1,78 @@
+name: Интизом APK
+
+on:
+  push:
+    branches: [ intizom ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Paketlar
+        run: npm ci || npm install
+
+      - name: Android loyihasi
+        run: |
+          npx cap add android
+          npx capacitor-assets generate --android
+          cp -r android-native/res/* android/app/src/main/res/
+          npx cap sync android
+          python3 ci/patch_android.py apply
+
+      - name: Doimiy imzo kaliti
+        run: |
+          cat >> android/app/build.gradle <<'GRADLE'
+
+          android {
+              signingConfigs {
+                  debug {
+                      storeFile file("${rootDir}/../keystore/debug.keystore")
+                      storePassword 'android'
+                      keyAlias 'androiddebugkey'
+                      keyPassword 'android'
+                  }
+              }
+          }
+          GRADLE
+
+      - name: APK yig'ish
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          if ! ./gradlew assembleDebug --no-daemon; then
+            echo "Vidjet bilan yig'ilmadi — vidjetsiz qayta yig'amiz"
+            cd .. && python3 ci/patch_android.py revert && cd android
+            ./gradlew assembleDebug --no-daemon
+          fi
+
+      - name: APK nomi
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Intizom.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Intizom-APK
+          path: Intizom.apk
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: intizom-v1.0.${{ github.run_number }}
+          name: Интизом v1.0.${{ github.run_number }}
+          body: "Intizom.apk ни телефонга юклаб олиб ўрнатинг. Янги версия эскисининг устидан ўрнатилади, маълумотлар сақланади."
+          files: Intizom.apk
+          make_latest: false
