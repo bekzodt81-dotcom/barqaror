@@ -2,7 +2,7 @@
 'use strict';
 function applyTheme() { document.body.classList.toggle('light', S.settings.theme === 'light'); }
 (function init() {
-  load(); applyTheme(); _saveHook = updateWidget;
+  load(); applyTheme(); _saveHook = () => { liveTrack(); updateWidget(); }; if (S.settings.onboarded) { dayLog(); LV(); save(); }
   if (!S.settings.onboarded) { view.tab = 'today'; view.sub = 'onboard'; }
   render(); updateWidget();
   if (S.settings.onboarded) scheduleNotifications();

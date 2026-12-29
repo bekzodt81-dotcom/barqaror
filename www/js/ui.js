@@ -10,6 +10,7 @@ function back() { if (view.sub) { view.sub = null; view.arg = null; render(); } 
 function render() {
   const pg = PAGES[view.sub || view.tab];
   $('#app').innerHTML = pg ? pg(view.arg) : '';
+  if (window.liveTick) liveTick();
   $('#nav').innerHTML = TABS.map(([k, ic]) => `<button class="${view.tab === k && !view.sub ? 'on' : ''}" onclick="go('${k}')"><span>${ic}</span><b>${t(k === 'day' ? 'day' : k)}</b></button>`).join('');
   $('#nav').classList.toggle('hidden', !!(view.sub === 'session' || view.sub === 'onboard'));
   $('#sosbtn').classList.toggle('hidden', !(view.tab === 'today' && !view.sub));

@@ -20,6 +20,7 @@ PAGES.today = () => {
   if (!S.settings.unlockAll && (dn === 15 || dn === 29)) { const P = PHASES[ph - 1]; html += `<div class="card accc"><h3>🎉 ${tr(P.name)}</h3><div class="sm">${tr(P.desc)}</div></div>`; }
   html += `<div class="card quote"><div class="xs mut">💬 ${t('quote')}</div><div class="q">${esc(tr(quoteOfDay()))}</div></div>`;
 
+  html += liveCard();
   // тезкор ҳисоблагичлар
   const cnt = hs.filter(h => h.type === 'limit' || h.type === 'count');
   if (cnt.length) {

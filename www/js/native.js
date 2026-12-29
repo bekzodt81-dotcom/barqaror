@@ -35,6 +35,7 @@ async function scheduleNotifications() {
     if (n.evening) at('23:15', '🌙 ' + L('Кечки ҳисобот', 'Вечерний отчёт'), L('3 дақиқа: кунга баҳо, 3 миннатдорлик, бугунги харажат.', '3 минуты: оценка дня, 3 благодарности, расходы.'));
     if (n.sleep) at('23:40', '😴 ' + L('Уйқуга тайёрланиш', 'Готовимся ко сну'), L('Экранни ўчиринг. Эртанги иродангиз бугунги уйқудан бошланади.', 'Выключите экран. Завтрашняя воля начинается с сегодняшнего сна.'));
     if (n.weekly) list.push({ id: id++, title: '📊 ' + L('Ҳафта якуни', 'Итоги недели'), body: L('Статистикани кўриб чиқинг: қайси кун қийин бўлди? Келгуси ҳафтага битта яхшилаш.', 'Посмотрите статистику: какой день был трудным? Одно улучшение на следующую неделю.'), channelId: 'intizom', schedule: { on: { weekday: 1, hour: 20, minute: 0 }, repeats: true, allowWhileIdle: true } });
+    liveNotifs((at, title, body) => { if (at > Date.now() + 5000) list.push({ id: id++, title, body, channelId: 'intizom', schedule: { at: new Date(at), allowWhileIdle: true } }); });
     if (list.length) await LN.schedule({ notifications: list });
   } catch (e) { console.warn('notif', e); }
 }
