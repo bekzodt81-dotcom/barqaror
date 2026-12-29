@@ -1,0 +1,1 @@
+{ "appId": "uz.detektiv.app", "appName": "Детектив чат", "webDir": "www", "backgroundColor": "#10262a", "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_detektiv", "iconColor": "#10262a" } } }
