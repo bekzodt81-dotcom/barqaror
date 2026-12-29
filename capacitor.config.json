@@ -1,0 +1,1 @@
+{ "appId": "uz.nutq.app", "appName": "Нутқ устаси", "webDir": "www", "backgroundColor": "#f3c623", "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_nutq", "iconColor": "#f3c623" } } }
