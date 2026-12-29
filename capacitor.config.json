@@ -1,0 +1,1 @@
+{ "appId": "uz.qaror.app", "appName": "Агар...", "webDir": "www", "backgroundColor": "#f2efe9", "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_qaror", "iconColor": "#f2efe9" } } }
