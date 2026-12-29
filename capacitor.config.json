@@ -1,0 +1,1 @@
+{ "appId": "uz.soat.app", "appName": "Соат устаси", "webDir": "www", "backgroundColor": "#1c1410", "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_soat", "iconColor": "#1c1410" } } }
