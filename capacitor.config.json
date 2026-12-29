@@ -1,0 +1,1 @@
+{ "appId": "uz.kundalik.app", "appName": "Овозли кундалик", "webDir": "www", "backgroundColor": "#d6ecea", "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_kundalik", "iconColor": "#d6ecea" } } }
