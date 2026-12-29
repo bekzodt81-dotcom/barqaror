@@ -1,0 +1,1 @@
+{ "appId": "uz.ertak.app", "appName": "Эртак вақти", "webDir": "www", "backgroundColor": "#1a2140", "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_ertak", "iconColor": "#1a2140" } } }
