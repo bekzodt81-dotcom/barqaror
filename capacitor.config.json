@@ -1,0 +1,1 @@
+{ "appId": "uz.tartib.app", "appName": "Рақамли тартиб", "webDir": "www", "backgroundColor": "#101418", "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_tartib", "iconColor": "#101418" } } }
