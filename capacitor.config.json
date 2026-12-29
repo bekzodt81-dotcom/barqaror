@@ -1,0 +1,1 @@
+{ "appId": "uz.lab.app", "appName": "Лаборатория", "webDir": "www", "backgroundColor": "#eef3ee", "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_lab", "iconColor": "#eef3ee" } } }
