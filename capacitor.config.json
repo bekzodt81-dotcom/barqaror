@@ -1,0 +1,1 @@
+{ "appId": "uz.tarix.app", "appName": "Тарих", "webDir": "www", "backgroundColor": "#e9e8e2", "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_tarix", "iconColor": "#a3231c" } } }
