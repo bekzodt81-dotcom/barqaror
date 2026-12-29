@@ -1,0 +1,1 @@
+{ "appId": "uz.kino.app", "appName": "Кино режиссёри", "webDir": "www", "backgroundColor": "#a81f2d", "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_kino", "iconColor": "#a81f2d" } } }
