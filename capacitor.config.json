@@ -1,0 +1,1 @@
+{ "appId": "uz.taqvim.app", "appName": "Иш тақвими", "webDir": "www", "backgroundColor": "#f3f5f0", "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_taqvim", "iconColor": "#f3f5f0" } } }
