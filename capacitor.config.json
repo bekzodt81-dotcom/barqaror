@@ -1,0 +1,2 @@
+{ "appId": "uz.mahalla.app", "appName": "Маҳалла", "webDir": "www", "backgroundColor": "#1a2748",
+  "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_mahalla", "iconColor": "#a83232" } } }
