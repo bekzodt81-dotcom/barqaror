@@ -1,0 +1,1 @@
+{ "appId": "uz.arxiv.app", "appName": "Архив 1987", "webDir": "www", "backgroundColor": "#3e5148", "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_arxiv", "iconColor": "#3e5148" } } }
