@@ -1,0 +1,11 @@
+{
+  "name": "amir", "version": "1.0.0", "private": true, "type": "module",
+  "description": "Амир — реал вақтдаги амирлик",
+  "scripts": { "build": "node ci/build.mjs" },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0", "@capacitor/app": "^6.0.2", "@capacitor/core": "^6.2.0",
+    "@capacitor/haptics": "^6.0.2", "@capacitor/local-notifications": "^6.1.2",
+    "@fontsource-variable/literata": "^5.0.0", "@fontsource-variable/onest": "^5.0.0", "@fontsource-variable/vollkorn": "^5.0.0"
+  },
+  "devDependencies": { "@capacitor/assets": "^3.0.5", "@capacitor/cli": "^6.2.0", "esbuild": "^0.24.0" }
+}

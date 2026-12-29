@@ -1,0 +1,1 @@
+{ "appId": "uz.amir.game", "appName": "Амир", "webDir": "www", "backgroundColor": "#10264f", "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_amir", "iconColor": "#c98a1b" } } }
