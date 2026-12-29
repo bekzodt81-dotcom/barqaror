@@ -1,0 +1,1 @@
+{ "appId": "uz.hujjat.app", "appName": "Ҳужжат ва қонун", "webDir": "www", "backgroundColor": "#ffffff", "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_hujjat", "iconColor": "#ffffff" } } }
