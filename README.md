@@ -19,3 +19,6 @@
 - `android-native/` — виджет ва билдиришнома белгиси
 - `ci/patch_android.py`, `.github/workflows/build-intizom.yml` — APK йиғиш
 - `keystore/` — имзо (ўчирманг)
+
+## Машқ расмлари
+`www/img/ex/` — [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense, public domain).
