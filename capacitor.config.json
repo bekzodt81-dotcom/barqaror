@@ -1,0 +1,1 @@
+{ "appId": "uz.london.app", "appName": "Лондон", "webDir": "www", "backgroundColor": "#1d2b3a", "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_london", "iconColor": "#1d2b3a" } } }
