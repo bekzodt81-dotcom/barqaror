@@ -1,0 +1,1 @@
+{ "appId": "uz.otjimaniya.app", "appName": "Отжимания 2027", "webDir": "www", "backgroundColor": "#18362f", "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_tally", "iconColor": "#ffd24d" } } }

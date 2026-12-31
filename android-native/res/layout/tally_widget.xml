@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:padding="16dp" android:background="@drawable/w_bg">
+  <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+    <TextView android:id="@+id/w_day" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Отжимания 2027" android:textColor="#FFA9C4BB" android:textSize="13sp" android:maxLines="1"/>
+    <TextView android:id="@+id/w_type" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Дастурни очинг" android:textColor="#FFF3F0E4" android:textSize="18sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+    <TextView android:id="@+id/w_sub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="#FFA9C4BB" android:textSize="13sp" android:maxLines="1" android:ellipsize="end"/>
+  </LinearLayout>
+  <TextView android:id="@+id/w_num" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="#FFFFD24D" android:textSize="40sp" android:textStyle="bold" android:fontFamily="sans-serif-condensed" android:maxLines="1"/>
+</LinearLayout>
