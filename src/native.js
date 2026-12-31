@@ -7,6 +7,7 @@ import { Haptics } from '@capacitor/haptics';
 import { App } from '@capacitor/app';
 import { KeepAwake } from '@capacitor-community/keep-awake';
 import * as C from './core.js';
+import * as H from './chair.js';
 import { VARS, LINES } from './data.js';
 export const native = Capacitor.isNativePlatform();
 const KEY = 'otj2027';
@@ -41,7 +42,7 @@ async function doSched(S) {
     for (let i = 0; i < 60; i++) {
       const d = C.add(n, i); if (d < S.start || d > C.END || (d === n && ['done', 'min', 'rest'].includes(C.status(S, d)))) continue;
       const p = C.plan(S, d), k = C.dayNo(S, d);
-      put(1000 + i, at(d, S.set.morning), `${k}-кун. ${C.TYPES[p.type].n}`, p.type === 'test' ? 'Бугун бир мартада нечта қила олишингизни ўлчаймиз.' : `${VARS[p.v].n}: ${p.sets.join(', ')} та. Тахминан ${p.min} дақиқа.`);
+      put(1000 + i, at(d, S.set.morning), `${k}-кун. ${C.TYPES[p.type].n}`, p.type === 'test' ? 'Бугун бир мартада нечта қила олишингизни ўлчаймиз.' : `${VARS[p.v].n}: ${p.sets.join(', ')} та. Тахминан ${p.min} дақиқа.${H.ctype(S, d) ? ` Кейин стул: ${H.CTYPES[H.ctype(S, d)].n.toLowerCase()}.` : ''}`);
       put(2000 + i, at(d, S.set.evening), 'Бугунги чизиқ ҳали чизилмаган', i ? LINES[k % LINES.length] : 'Девордан 5 та ҳам серияни сақлайди.');
     }
     if (list.length) await LN.schedule({ notifications: list });

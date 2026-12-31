@@ -1,11 +1,13 @@
 import * as C from './core.js';
-import { VARS, ERR, WARM, KNOW, LINES } from './data.js';
+import * as H from './chair.js';
+import { VARS, CVARS, ERR, WARM, KNOW, LINES } from './data.js';
 import * as N from './native.js';
 import { mountClips } from './clip.js';
 import './app.css';
 const $ = (q, r = document) => r.querySelector(q), F = n => Math.round(n).toLocaleString('ru-RU').replace(/[\u00a0\u202f]/g, ' ');
 const dm = d => { const x = C.pd(d); return `${x.getDate()} ${C.MONTHS[x.getMonth()].toLowerCase()}`; };
-let S, tab = 'today', sheet = null, iv = 0, lastDay = C.today(), flash = null, scrollMem = {};
+const VV = { ...VARS, ...CVARS };
+let S, wmode = 'push', tab = 'today', sheet = null, iv = 0, lastDay = C.today(), flash = null, scrollMem = {};
 const save = () => { N.saveState(S); }, T = () => C.today();
 const I = {
   today: '<path d="M5 4v16M9.5 4v16M14 4v16M18.5 4v16M2.5 17 21.5 7"/>', plan: '<path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5V8M15.5 3.5V8"/>', moves: '<path d="M2.5 17.5h19M4 15.5l9-5 5 .5M13 10.5l1 6"/><circle cx="20" cy="9" r="1.8"/>',
@@ -21,11 +23,11 @@ function stroke(x, h, i, five, seed) { // бешинчиси қия
   if (five) return `M${x - 38 + a} ${h * .82 + b}Q${x - 18} ${h * .5 + c} ${x + 2 + b} ${h * .16 + a}`;
   return `M${x + a} ${3 + rnd(seed + 3) * 3}Q${x + c} ${h / 2} ${x + b} ${h - 3 - rnd(seed + 7) * 3}`;
 }
-function wallRow(m, w = 340, h = 34) {
+function wallRow(m, w = 340, h = 34, ch = false) {
   const last = new Date(2027, m + 1, 0).getDate(), now = T(); let p = '';
   for (let i = 1; i <= last; i++) {
-    const d = `2027-${C.pad(m + 1)}-${C.pad(i)}`, g = Math.floor((i - 1) / 5), k = (i - 1) % 5, x = 6 + g * 49 + k * 9 + (k === 4 ? 0 : 0), st = C.status(S, d);
-    const cls = C.isTest(S, d) && st === 'done' ? 'test' : st;
+    const d = `2027-${C.pad(m + 1)}-${C.pad(i)}`, g = Math.floor((i - 1) / 5), k = (i - 1) % 5, x = 6 + g * 49 + k * 9 + (k === 4 ? 0 : 0), st = ch ? H.status(S, d) : C.status(S, d);
+    const cls = !ch && C.isTest(S, d) && st === 'done' ? 'test' : st;
     p += `<path class="s ${cls}${d === now ? ' now' : ''}" d="${stroke(x, h, i, k === 4, m * 40 + i)}"/>`;
   }
   return `<svg class="wall" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMinYMid meet">${p}</svg>`;
@@ -33,7 +35,7 @@ function wallRow(m, w = 340, h = 34) {
 const wallWidth = 312;
 
 /* ---------- умумий бўлаклар ---------- */
-const clip = (v, t, cls = '') => `<div class="clip ${cls}"><canvas width="720" height="480" data-clip="${VARS[v].clip || v}" data-tempo="${(v === 'neg' ? [4, 0, 1, 0] : t || [2, 0, 1, 0]).join()}" role="img" aria-label="${VARS[v].n} отжимания"></canvas></div>`;
+const clip = (v, t, cls = '') => `<div class="clip ${cls}"><canvas width="720" height="480" data-clip="${VV[v].clip || v}" data-tempo="${(v === 'neg' ? [4, 0, 1, 0] : t || [2, 0, 1, 0]).join()}" role="img" aria-label="${VV[v].n}"></canvas></div>`;
 const stepper = (id, val, u = '') => `<div class="step"><button data-h="${id}:-1" aria-label="Камайтириш">${ic('min')}</button><label><input id="${id}" type="number" inputmode="numeric" min="0" max="2000" value="${val}"><i>${u}</i></label><button data-h="${id}:1" aria-label="Кўпайтириш">${ic('plus')}</button></div>`;
 const val = id => Math.max(0, Math.min(2000, parseInt($('#' + id)?.value, 10) || 0));
 const top = (t, sub = '', right = '') => `<header class="top"><div><h1>${t}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${right}</header>`;
@@ -54,7 +56,7 @@ function vToday() {
   if (d > C.END) return head('Йил якунланди', `${C.activeDays(S)} кун, ${F(C.totalReps(S))} та отжимания`) + `<section class="pad"><p class="big">${S.max}</p><p class="mut">бир мартадаги рекорд. Йил бошида ${S.m0} та эди.</p><button class="btn" data-a="share">Деворни улашиш</button></section>` + yearStrip();
   const p = planOf(d), st = C.status(S, d), e = S.log[d], k = C.dayNo(S, d), str = C.streak(S), t = C.TYPES[p.type];
   let h = head(`${k}-кун`, `${C.DOW[x.getDay()]}, ${dm(d)}`);
-  if (S.sess && S.sess.d === d) h += `<button class="resume" data-a="resume"><span>Машғулот тўхтаб турибди</span><b>Давом эттириш</b></button>`;
+  if (S.sess && S.sess.d === d && !S.sess.p.chair) h += `<button class="resume" data-a="resume"><span>Машғулот тўхтаб турибди</span><b>Давом эттириш</b></button>`;
   if (['done', 'min', 'rest'].includes(st)) {
     const s = C.sum(e), nx = C.add(d, 1), np = nx <= C.END ? C.plan(S, nx) : null, rest = st === 'rest';
     h += `<section class="donebox">${doneMark(k)}<div class="dn">${rest ? 'Дам куни' : `<span class="big">${F(s)}</span><span>та бугун</span>`}</div>
@@ -69,10 +71,21 @@ function vToday() {
       <div class="row2"><button class="btn ghost" data-a="sheet:quick">Сонини киритиш</button><button class="btn ghost" data-a="sheet:hard">Бугун қийин</button></div>
       <p class="why">${t.why}</p></section>`;
   }
+  h += vChairCard(d);
   const miss = k > 1 && C.status(S, C.add(d, -1)) === 'miss';
   h += `<section class="pad">${miss ? `<button class="next warn" data-a="day:${C.add(d, -1)}"><span>Кеча</span><b>Чизиқ йўқ</b><em>бажарган бўлсангиз, киритинг</em>${ic('chev')}</button>` : ''}
     <div class="trio"><div><b>${str}</b><span>кун узлуксиз</span></div><div><b>${S.max}</b><span>бир мартада</span></div><div><b>${F(C.totalReps(S))}</b><span>${F(S.yearGoal)} тадан</span></div></div></section>` + yearStrip();
   return h + `<p class="quote">${LINES[k % LINES.length]}</p>`;
+}
+function chairLines(p) { return p.items.map(x => `<li><img src="m/${x.v}_07.webp" alt=""><span>${CVARS[x.v].n}</span><b>${x.sets.length} × ${x.sets[0]}</b></li>`).join(''); }
+function vChairCard(d) {
+  if (!S.ch.on) return '';
+  const p = H.plan(S, d), e = S.ch.log[d], live = S.sess && S.sess.d === d && S.sess.p.chair;
+  let b;
+  if (e) b = `<p class="mut">${e.i.map(x => `${CVARS[x.v].sh}: <strong>${x.n}</strong>`).join(', ')}. ${e.m ? 'Синов натижаси сақланди.' : `Жами ${F(H.sum(e))} та.`}</p><button class="btn ghost" data-a="cday:${d}">Тузатиш</button>`;
+  else if (!p) { let n = C.add(d, 1); while (n <= C.END && !H.ctype(S, n)) n = C.add(n, 1); b = `<p class="mut">${C.isTest(S, d) ? 'Бугун отжимания синови, стул дам олади.' : 'Бугун стул машқи йўқ, тана дам олади.'}${n <= C.END ? ` Кейингиси: ${C.DOW[C.pd(n).getDay()].toLowerCase()}, ${H.CTYPES[H.ctype(S, n)].n.toLowerCase()}.` : ''}</p>`; }
+  else b = `<ul class="cl">${chairLines(p)}</ul><button class="btn ${C.status(S, d) === 'today' ? 'ghost' : ''}" data-a="${live ? 'resume' : 'cstart'}">${live ? 'Давом эттириш' : 'Стул машқини бошлаш'}</button><button class="link" data-a="cday:${d}">Сонини қўлда киритиш</button>`;
+  return `<section class="pad chairc"><div class="lead1"><div><h2>Стул${e ? '. Чизилди' : p ? `. ${H.CTYPES[p.ct].n}` : ''}</h2>${p && !e ? `<p class="mut">${p.min} дақиқа. ${H.CTYPES[p.ct].why}</p>` : ''}</div></div>${b}</section>`;
 }
 function doneMark(k) { const g = (k - 1) % 5 + 1; let p = ''; for (let i = 1; i <= g; i++) p += `<path class="${i === g ? 'fresh' : ''}" pathLength="1" d="${stroke(8 + (i - 1) * 9, 40, i, i === 5, k + i)}"/>`; return `<svg class="mark" viewBox="-4 0 60 42">${p}</svg>`; }
 function yearStrip() {
@@ -80,12 +93,33 @@ function yearStrip() {
   return `<button class="month" data-a="month:${m}"><div><b>${C.MONTHS[m]}</b><span>${th[0]}. ${th[1]}.</span></div>${wallRow(m, wallWidth)}</button>`;
 }
 /* Кун режаси: бошланган машғулот бўлса, ўша сақланган режа */
-const planOf = d => S.sess && S.sess.d === d ? S.sess.p : C.plan(S, d);
+const planOf = d => S.sess && S.sess.d === d && !S.sess.p.chair ? S.sess.p : C.plan(S, d);
 
 /* ---------- Режа ---------- */
+const seg = () => S.ch.on ? `<div class="seg" role="group"><button class="${wmode === 'push' ? 'on' : ''}" aria-pressed="${wmode === 'push'}" data-a="wm:push">Отжимания</button><button class="${wmode === 'chair' ? 'on' : ''}" aria-pressed="${wmode === 'chair'}" data-a="wm:chair">Стул</button></div>` : '';
+function vPlanChair() {
+  const now = T(); let h = top('Стул девори', `${H.days(S)} машғулот чизилди`, `<button class="icb" data-a="share" aria-label="Улашиш">${ic('share')}</button>`) + seg() + '<div class="walls">';
+  for (let m = 0; m < 12; m++) { const a = `2027-${C.pad(m + 1)}-01`, z = C.ds(new Date(2027, m + 1, 0, 12)); if (z < S.ch.start) continue; const s = Object.keys(S.ch.log).filter(d => d.slice(0, 7) === a.slice(0, 7)).reduce((q, d) => q + H.sum(S.ch.log[d]), 0);
+    h += `<button class="mrow ${now >= a && now <= z ? 'cur' : ''}" data-a="cmonth:${m}"><span class="mh"><b>${C.MONTHS[m]}</b><em>${s ? F(s) + ' та' : `мақсад ${Math.round(H.target(S, z))}`}</em></span>${wallRow(m, wallWidth, 34, true)}</button>`; }
+  h += `</div><section class="pad legend"><span><i class="done"></i>бажарилган</span><span><i class="test"></i>синов</span><span><i class="off"></i>дам куни</span><span><i class="miss"></i>чизилмаган</span></section><section class="pad"><h2>Ҳафта тартиби</h2><ul class="week">`;
+  for (const [w, t] of [[1, 'legs'], [2, 'dips'], [3, 'core'], [5, 'legs2'], [6, 'light']]) h += `<li><b>${C.DOWS[w]}</b><div><strong>${H.CTYPES[t].n}</strong><span>${H.CTYPES[t].why}</span></div></li>`;
+  return h + `</ul><p class="mut">Пайшанба ва якшанба дам. Ҳар ойнинг 15-санасида стул синови бор.</p></section>`;
+}
+function shCMonth(m) {
+  const n = new Date(2027, m + 1, 0).getDate(), off = (new Date(2027, m, 1).getDay() + 6) % 7; let g = [1, 2, 3, 4, 5, 6, 0].map(w => `<span class="dw">${C.DOWS[w]}</span>`).join('') + '<i></i>'.repeat(off);
+  for (let i = 1; i <= n; i++) { const d = `2027-${C.pad(m + 1)}-${C.pad(i)}`, st = H.status(S, d), p = H.plan(S, d), no = ['none', 'off'].includes(st); g += `<button class="dc ${st === 'test' ? 'done ts' : st} ${p?.ct === 'test' ? 'ts' : ''} ${d === T() ? 'now' : ''}" ${no ? 'disabled' : ''} data-a="cday:${d}"><b>${i}</b><span>${st === 'none' ? '' : st === 'off' ? 'дам' : S.ch.log[d] ? H.sum(S.ch.log[d]) : p.ct === 'test' ? 'синов' : p.total}</span></button>`; }
+  return shead(C.MONTHS[m], 'Стул машқлари') + `<div class="cal">${g}</div>`;
+}
+function shCDay(d) {
+  const p = H.plan(S, d), e = S.ch.log[d], ty = H.CTYPES[e?.t || p.ct]; let h = shead(dm(d), `Стул. ${ty.n}`);
+  if (d > T()) return h + clip(p.items[0].v, p.tempo) + `<ul class="cl">${chairLines(p)}</ul><p class="mut">${ty.why}</p>`;
+  const it = e ? e.i : p.items.map(x => ({ v: x.v, n: x.sets.reduce((a, b) => a + b, 0) }));
+  return h + `<p class="lead">${(e ? e.m : p.ct === 'test') ? 'Бир мартада нечта қилдингиз?' : 'Ҳар бир машқдан жами нечта қилдингиз?'}</p>` + it.map((x, i) => `<h3>${CVARS[x.v].n}</h3>${stepper('cv' + i, x.n, 'та')}`).join('') + `<button class="btn" data-a="savecday:${d}">Сақлаш</button>${e ? `<button class="link bad" data-a="delcday:${d}">Бу машғулотни ўчириш</button>` : ''}`;
+}
 function vPlan() {
+  if (wmode === 'chair' && S.ch.on) return vPlanChair();
   const tot = C.totalReps(S), now = T();
-  let h = top('Йил девори', `${C.activeDays(S)} / ${C.totalDays(S)} кун чизилди`, `<button class="icb" data-a="share" aria-label="Улашиш">${ic('share')}</button>`);
+  let h = top('Йил девори', `${C.activeDays(S)} / ${C.totalDays(S)} кун чизилди`, `<button class="icb" data-a="share" aria-label="Улашиш">${ic('share')}</button>`) + seg();
   h += `<section class="pad"><div class="goal"><div><b>${F(tot)}</b><span>${F(S.yearGoal)} тадан</span></div><div class="bar"><i style="width:${Math.min(100, tot / S.yearGoal * 100)}%"></i></div></div></section><div class="walls">`;
   for (let m = 0; m < 12; m++) {
     const a = `2027-${C.pad(m + 1)}-01`, z = C.ds(new Date(2027, m + 1, 0, 12)); if (z < S.start) continue;
@@ -117,11 +151,12 @@ function shDay(d) {
 /* ---------- Машқлар ---------- */
 function vMoves() {
   const lv = Object.entries(VARS), cur = S.max;
-  return top('Машқлар', 'Тўққиз тур, енгилдан оғирга') + `<section class="pad"><h2>Кўп учрайдиган хатолар</h2></section><div class="errs">` + ERR.map(x => `<figure><div class="two"><div class="no"><img src="m/${x.a}.webp" alt="Хато: ${x.t}"><span>хато</span></div><div class="yes"><img src="m/${x.b}.webp" alt="Тўғри ҳолат"><span>тўғри</span></div></div><figcaption><b>${x.t}</b>${x.d}</figcaption></figure>`).join('') + `</div>
-  <section class="pad"><h2>Турлар</h2></section><div class="vars">` + lv.map(([k, v]) => `<button data-a="var:${k}"><img src="m/${v.clip || k}_${k === 'neg' ? '07' : '09'}.webp" alt=""><span><b>${v.n}</b><em>${v.mus}</em></span>${ic('chev')}</button>`).join('') + `</div>
+  return top('Машқлар', 'Отжимания ва стул машқлари') + `<section class="pad"><h2>Кўп учрайдиган хатолар</h2></section><div class="errs">` + ERR.map(x => `<figure><div class="two"><div class="no"><img src="m/${x.a}.webp" alt="Хато: ${x.t}"><span>хато</span></div><div class="yes"><img src="m/${x.b}.webp" alt="Тўғри ҳолат"><span>тўғри</span></div></div><figcaption><b>${x.t}</b>${x.d}</figcaption></figure>`).join('') + `</div>
+  <section class="pad"><h2>Отжимания турлари</h2></section><div class="vars">` + lv.map(([k, v]) => `<button data-a="var:${k}"><img src="m/${v.clip || k}_${k === 'neg' ? '07' : '09'}.webp" alt=""><span><b>${v.n}</b><em>${v.mus}</em></span>${ic('chev')}</button>`).join('') + `</div>
+  <section class="pad"><h2>Стулда бутун тана</h2><p class="mut">Стул мустаҳкам, ғилдираксиз ва деворга тиралган бўлсин. Бошлашдан олдин қўл билан босиб, сирпанмаслигини текширинг.</p></section><div class="vars">${Object.entries(CVARS).map(([k, v]) => `<button data-a="var:${k}"><img src="m/${k}_09.webp" alt=""><span><b>${v.n}</b><em>${v.mus}</em></span>${ic('chev')}</button>`).join('')}</div>
   <section class="pad"><h2>Билиб қўйинг</h2>${KNOW.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>`;
 }
-function shVar(k) { const v = VARS[k]; return shead(v.n, v.mus) + clip(k) + `<ol class="how">${v.how.map(x => `<li>${x}</li>`).join('')}</ol><p class="tip">${v.tip}</p>`; }
+function shVar(k) { const v = VV[k]; return shead(v.n, v.mus) + clip(k) + `<ol class="how">${v.how.map(x => `<li>${x}</li>`).join('')}</ol><p class="tip">${v.tip}</p>`; }
 
 /* ---------- Натижа ---------- */
 function vStats() {
@@ -133,6 +168,8 @@ function vStats() {
   h += `<section class="pad"><h2>Ҳафталар</h2>${chartWeeks()}</section>`;
   const best = Object.entries(S.log).reduce((a, [d, e]) => C.sum(e) > a[1] ? [d, C.sum(e)] : a, ['', 0]);
   h += `<section class="pad"><dl class="facts"><div><dt>Узлуксиз серия</dt><dd>${C.streak(S)} кун</dd></div><div><dt>Энг узун серия</dt><dd>${C.bestStreak(S)} кун</dd></div><div><dt>Ўртача бир кунда</dt><dd>${act ? F(tot / act) : 0} та</dd></div><div><dt>Энг кўп бир кунда</dt><dd>${best[1] ? `${F(best[1])} та, ${dm(best[0])}` : '0'}</dd></div></dl></section>`;
+  if (S.ch.on) { const g = [['Стулдан тушиш', ['dip', 'dipk']], ['Ўтириб-туриш', ['squat', 'split']], ['Қорин', ['tuck', 'climb']], ['Чаноқ кўтариш', ['bridge']]], ts = S.ch.tests;
+    h += `<section class="pad"><h2>Стул</h2><div class="trio"><div><b>${H.best(S)}</b><span>бир мартада, мақсад ${H.GOAL}</span></div><div><b>${H.streak(S)}</b><span>машғулот кетма-кет</span></div><div><b>${F(H.total(S))}</b><span>жами такрор</span></div></div><dl class="facts">${g.map(([n, v]) => `<div><dt>${n}</dt><dd>${F(H.total(S, v))} та</dd></div>`).join('')}</dl><p class="mut">${ts.length ? `Синовлар: ${ts.map(t => `${dm(t.d)}: ${t.m}`).slice(-4).join(', ')}.` : 'Биринчи стул синови 15-санада.'}</p></section>`; }
   const b = S.body, L = b[b.length - 1], f0 = b[0], dl = (k, u) => L && L[k] ? `<div><b>${L[k]}</b><span>${{ chest: 'кўкрак, см', arm: 'қўл, см', w: 'вазн, кг' }[k]}</span>${b.length > 1 && f0[k] ? `<em>${L[k] - f0[k] >= 0 ? '+' : '−'}${Math.abs(L[k] - f0[k]).toFixed(1).replace('.0', '')}</em>` : ''}</div>` : '';
   h += `<section class="pad"><h2>Мушак ўлчовлари</h2>${L ? `<div class="trio">${dl('chest')}${dl('arm')}${dl('w')}</div><p class="mut">Охирги ўлчов: ${dm(L.d)}. Ойига бир марта, эрталаб ўлчанг.</p>` : '<p class="mut">Ойига бир марта кўкрак ва қўл айланасини ўлчасангиз, мушак ўсишини сонда кўрасиз.</p>'}<button class="btn ghost" data-a="sheet:body">Ўлчов киритиш</button></section>`;
   h += `<section class="pad"><h2>Белгилар</h2>${['Серия', 'Жами сон', 'Рекорд'].map(g => `<h3>${g}</h3><div class="bad6">${C.BADGES.filter(x => x.g === g).map(x => { const r = Math.min(1, x.f(S)), on = S.badges[x.id]; return `<div class="${on ? 'on' : ''}" title="${x.h}"><b>${x.id.slice(1).replace(/000$/, 'к')}</b><span>${x.t}</span><i style="width:${r * 100}%"></i></div>`; }).join('')}</div>`).join('')}</section>`;
@@ -167,6 +204,7 @@ function shSettings() {
   return shead('Созламалар') + sw('remind', 'Кунлик эслатма') + `<div class="row2"><label class="fld"><span>Асосий эслатма</span><input type="time" data-c="morning" value="${s.morning}"></label><label class="fld"><span>Кечки эслатма</span><input type="time" data-c="evening" value="${s.evening}"></label></div><button class="btn ghost" data-a="testnotif">Эслатмани синаб кўриш</button>` +
     sw('sound', 'Дам тугаганда овоз') + sw('vib', 'Тебраниш') + sw('warm', 'Машқдан олдин қиздириниш') +
     `<h3>Режа</h3><label class="fld"><span>Бир мартадаги кучим</span><input id="smax" type="number" inputmode="numeric" value="${S.max}"></label><label class="fld"><span>Йиллик жами мақсад</span><input id="sgoal" type="number" inputmode="numeric" step="500" value="${S.yearGoal}"></label><button class="btn ghost" data-a="saveplan">Режани қайта ҳисоблаш</button>
+    <h3>Стул челленджи</h3>${`<label class="sw"><span>Стул машқлари<em>Ҳафтасига 5 кун, 6–10 дақиқадан</em></span><input type="checkbox" data-ch="on" ${S.ch.on ? 'checked' : ''}></label>`}<label class="fld"><span>Стулдан тушиш, бир мартада</span><input id="cdip" type="number" inputmode="numeric" value="${Math.round(S.ch.lv.dip)}"></label><button class="btn ghost" data-a="savechair">Сақлаш</button>
     <h3>Захира</h3><p class="mut">Маълумот фақат шу телефонда сақланади. Ойига бир марта файлга чиқариб қўйинг.</p><div class="row2"><button class="btn ghost" data-a="export">Файлга чиқариш</button><label class="btn ghost">Файлдан тиклаш<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
     <button class="link bad" data-a="sheet:reset">Ҳаммасини ўчириб, қайта бошлаш</button>`;
 }
@@ -175,22 +213,28 @@ const SH = { quick: shQuick, extra: shExtra, hard: shHard, body: shBody, setting
 function openSheet(kind, arg) { sheet = { kind, arg }; drawSheet(); }
 function drawSheet() {
   let el = $('#sheet'); if (!sheet) { el.className = ''; el.innerHTML = ''; return; }
-  el.innerHTML = `<div class="scrim" data-a="close"></div><div class="card" role="dialog" aria-modal="true">${sheet.kind === 'month' ? shMonth(sheet.arg) : sheet.kind === 'day' ? shDay(sheet.arg) : sheet.kind === 'var' ? shVar(sheet.arg) : SH[sheet.kind]()}</div>`; el.className = 'on'; mountClips(el);
+  el.innerHTML = `<div class="scrim" data-a="close"></div><div class="card" role="dialog" aria-modal="true">${sheet.kind === 'month' ? shMonth(sheet.arg) : sheet.kind === 'day' ? shDay(sheet.arg) : sheet.kind === 'cmonth' ? shCMonth(sheet.arg) : sheet.kind === 'cday' ? shCDay(sheet.arg) : sheet.kind === 'var' ? shVar(sheet.arg) : SH[sheet.kind]()}</div>`; el.className = 'on'; mountClips(el);
 }
 const closeSheet = () => { sheet = null; drawSheet(); };
 let tt; function toast(m) { const e = $('#toast'); e.textContent = m; e.className = 'on'; clearTimeout(tt); tt = setTimeout(() => e.className = '', 2800); }
 
 /* ---------- машғулот ---------- */
+function startChair() {
+  const d = T(), p = H.plan(S, d); if (!p) return; if (S.sess && !S.sess.p.chair && S.sess.done.length) return toast('Аввал отжимания машғулотини тугатинг');
+  const w = S.set.warm && C.status(S, d) === 'today'; // отжиманиядан кейин тана қизиган
+  S.sess = { d, p, i: 0, done: [], phase: w ? 'warm' : 'set', wi: 0, until: w ? Date.now() + WARM[0][2] * 1000 : 0 }; inSess = true; save(); N.awake(true); render(); scrollTo(0, 0);
+}
 function startSess(half) {
+  if (S.sess && S.sess.p.chair && S.sess.done.length) { inSess = false; return toast('Аввал стул машқини тугатинг'); }
   const d = T(), p = C.plan(S, d); if (half) { p.sets = p.sets.map(x => Math.max(1, Math.round(x / 2))); p.half = 1; }
   S.sess = { d, p, i: 0, done: [], phase: S.set.warm ? 'warm' : 'set', wi: 0, until: S.set.warm ? Date.now() + WARM[0][2] * 1000 : 0 }; save(); N.awake(true); render();
 }
 function vSess() {
-  const q = S.sess, p = q.p, t = C.TYPES[p.type], test = p.type === 'test', n = p.sets.length;
+  const q = S.sess, p = q.p, test = p.type === 'test', n = p.sets.length, v = p.vs ? p.vs[Math.min(q.i, n - 1)] : p.v, nx = v !== (p.vs ? p.vs[q.i - 1] : p.v);
   const bar = `<header class="stop"><button class="icb" data-a="pause" aria-label="Чиқиш">${ic('back')}</button><div class="dots">${p.sets.map((x, i) => `<i class="${i < q.done.length ? 'on' : i === q.i && q.phase !== 'warm' ? 'cur' : ''}"></i>`).join('')}</div><span>${q.phase === 'warm' ? 'қиздириниш' : `${Math.min(q.i + 1, n)} / ${n}`}</span></header>`;
   if (q.phase === 'warm') { const w = WARM[q.wi]; return bar + `<div class="mid"><p class="mut">${q.wi + 1} / ${WARM.length}</p><h1>${w[0]}</h1><p class="mut">${w[1]}</p>${ring(w[2])}</div><div class="foot"><button class="btn" data-a="warmnext">Кейингиси</button><button class="link" data-a="warmskip">Қиздиринишни ўтказиб юбориш</button></div>`; }
-  if (q.phase === 'set') return bar + clip(p.v, p.tempo, 'hero') + `<div class="mid tight"><h1>${VARS[p.v].n}</h1><p class="mut">${test ? 'Техника бузилгунча. Кейин аниқ сонни киритинг.' : p.v === 'neg' ? 'Тўрт сония тушинг, пастда тиззага таяниб кўтарилинг' : `${p.tempo[0] > 1 ? `${p.tempo[0]} сония тушинг` : 'Бир текис темпда'}${p.v === 'archer' ? ', сон иккала томон учун жами' : ''}`}</p>${stepper('sv', q.val ?? p.sets[q.i], test ? 'та' : 'та')}</div><div class="foot"><button class="btn" data-a="setdone">Бажардим</button><button class="link" data-a="painend">Оғриқ бор, тугатиш</button></div>`;
-  if (q.phase === 'rest') return bar + `<div class="mid"><p class="mut">Дам. ${q.i + 1}-ёндашув: ${p.sets[q.i]} та</p>${ring(q.len || p.rest)}<div class="row2 nar"><button class="btn ghost" data-a="rest-:15">−15 с</button><button class="btn ghost" data-a="rest+:15">+15 с</button></div></div><div class="foot"><button class="btn" data-a="restskip">Давом этиш</button></div>`;
+  if (q.phase === 'set') return bar + clip(v, p.tempo, 'hero') + `<div class="mid tight"><h1>${VV[v].n}</h1><p class="mut">${test ? 'Техника бузилгунча. Кейин аниқ сонни киритинг.' : p.chair ? VV[v].cue : p.v === 'neg' ? 'Тўрт сония тушинг, пастда тиззага таяниб кўтарилинг' : `${p.tempo[0] > 1 ? `${p.tempo[0]} сония тушинг` : 'Бир текис темпда'}${p.v === 'archer' ? ', сон иккала томон учун жами' : ''}`}</p>${stepper('sv', q.val ?? p.sets[q.i], test ? 'та' : 'та')}</div><div class="foot"><button class="btn" data-a="setdone">Бажардим</button><button class="link" data-a="painend">Оғриқ бор, тугатиш</button></div>`;
+  if (q.phase === 'rest') return bar + `<div class="mid"><p class="mut">Дам. ${nx && p.chair ? `Кейинги машқ: ${VV[v].n}, ${p.sets[q.i]} та` : `${q.i + 1}-ёндашув: ${p.sets[q.i]} та`}</p>${ring(q.len || p.rest)}<div class="row2 nar"><button class="btn ghost" data-a="rest-:15">−15 с</button><button class="btn ghost" data-a="rest+:15">+15 с</button></div></div><div class="foot"><button class="btn" data-a="restskip">Давом этиш</button></div>`;
   return bar + `<div class="mid"><p class="big">${F(q.done.reduce((a, b) => a + b, 0))}</p><h1>Қандай бўлди?</h1><p class="mut">Жавобингиз эртанги сонни белгилайди.</p></div><div class="foot opts"><button data-a="fb:easy"><b>Енгил</b><span>яна анча қила олардим</span></button><button data-a="fb:ok"><b>Меъёрида</b><span>2–4 та куч қолди</span></button><button data-a="fb:hard"><b>Оғир</b><span>зўрға тугатдим</span></button><button data-a="fb:fail"><b>Етмади</b><span>режани бажара олмадим</span></button></div>`;
 }
 const ring = len => `<div class="ring" data-len="${len}"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54"/><circle class="p" cx="60" cy="60" r="54" pathLength="1"/></svg><b id="cd"></b></div>`;
@@ -213,6 +257,7 @@ function setDone() {
 function put(d, o) { const old = S.log[d] || {}; S.log[d] = { ...old, ...o, ts: Date.now() }; }
 function finish(f, pain) {
   const q = S.sess, p = q.p, tot = q.done.reduce((a, b) => a + b, 0); N.awake(false); N.cancelRest();
+  if (p.chair) { if (tot) H.finish(S, p, q.done, f, pain); S.sess = null; inSess = false; tab = 'today'; after(tot ? p.type === 'test' ? `Стул синови: ${q.done[0]} та. Режа янгиланди.` : 'Стул чизиғи чизилди.' : ''); if (pain) toast('Стул юкламаси пасайтирилди. Оғриқ ўтмаса, шифокорга кўрининг.'); return; }
   if (p.type === 'test') { const m = q.done[0]; put(q.d, { r: [m], v: 'classic', p: p.total, t: 'test', m, s: 'done' }); C.setMax(S, m, q.d, true); if (S.tests.length === 1) S.yearGoal = C.calcGoal(S); }
   else if (tot > 0) { put(q.d, { r: q.done, v: p.v, p: p.total, t: p.type, f, s: 'done' }); if (!p.half) C.applyFeedback(S, f, pain); else if (pain) S.k = Math.max(.55, S.k * .85); }
   S.sess = null; inSess = false; tab = 'today'; after(tot ? (tot >= p.total ? 'Чизилди. Режа тўлиқ бажарилди.' : 'Чизилди.') : '');
@@ -220,7 +265,7 @@ function finish(f, pain) {
 }
 function after(msg) { const nb = C.checkBadges(S); save(); N.reschedule(S); closeSheet(); render(); if (nb.length) { N.beep(S, 660, .12); N.beep(S, 880, .12, .13); N.beep(S, 1100, .25, .26); toast(`Янги белги: ${nb.map(b => b.t).join(', ')}`); } else if (msg) toast(msg); }
 function logDay(d, n, v) {
-  const p = C.plan(S, d); if (S.sess?.d === d) S.sess = null;
+  const p = C.plan(S, d); if (S.sess?.d === d && !S.sess.p.chair) S.sess = null;
   if (!n) { if (S.log[d]) delDay(d); return after('Сақланди'); }
   if (p.type === 'test') { S.log[d] = { r: [n], v: 'classic', p: S.log[d]?.p || p.total, t: 'test', m: n, s: 'done', ts: Date.now() }; C.setMax(S, n, d, true); if (S.tests.length === 1) S.yearGoal = C.calcGoal(S); }
   else { if (d === T() && !S.log[d]) C.applyFeedback(S, n >= p.total ? 'ok' : n >= .7 * p.total ? 'hard' : 'fail'); S.log[d] = { r: [n], v: v || S.log[d]?.v || p.v, p: S.log[d]?.p || p.total, t: p.type, s: 'done', ts: Date.now() }; }
@@ -248,27 +293,30 @@ function render() {
 }
 function poster() {
   const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = '#18362f'; g.fillRect(0, 0, W, H);
-  const fd = '"Fira Sans Extra Condensed",sans-serif', ft = '"Golos Text Variable",sans-serif'; g.fillStyle = '#f3f0e4'; g.font = `800 150px ${fd}`; g.fillText('365 кун', 70, 180); g.font = `500 34px ${ft}`; g.fillStyle = '#a9c4bb'; g.fillText('Отжимания 2027', 74, 235);
-  const col = { done: '#f3f0e4', min: '#8fc9dc', test: '#ffd24d', rest: '#6f958a', miss: '#ef8b78', today: '#ffd24d', future: '#33594f', none: '#26483f' };
+  const fd = '"Fira Sans Extra Condensed",sans-serif', ft = '"Golos Text Variable",sans-serif'; g.fillStyle = '#f3f0e4'; g.font = `800 150px ${fd}`; g.fillText('365 кун', 70, 180); g.font = `500 34px ${ft}`; g.fillStyle = '#a9c4bb'; g.fillText(chm ? 'Стул челленджи 2027' : 'Отжимания 2027', 74, 235);
+  const chm = wmode === 'chair' && S.ch.on, col = { off: '#26483f', done: '#f3f0e4', min: '#8fc9dc', test: '#ffd24d', rest: '#6f958a', miss: '#ef8b78', today: '#ffd24d', future: '#33594f', none: '#26483f' };
   g.lineCap = 'round'; for (let m = 0; m < 12; m++) { const x0 = 70 + (m % 2) * 490, y0 = 300 + Math.floor(m / 2) * 135; g.fillStyle = '#a9c4bb'; g.font = `600 26px ${ft}`; g.fillText(C.MONTHS[m], x0, y0); g.save(); g.translate(x0 - 6, y0 + 14); g.scale(1.45, 1.75); const n = new Date(2027, m + 1, 0).getDate();
-    for (let i = 1; i <= n; i++) { const d = `2027-${C.pad(m + 1)}-${C.pad(i)}`, s = C.status(S, d), k = (i - 1) % 5; g.strokeStyle = col[C.isTest(S, d) && s === 'done' ? 'test' : s]; g.lineWidth = 2.6; g.stroke(new Path2D(stroke(6 + Math.floor((i - 1) / 5) * 49 + k * 9, 34, i, k === 4, m * 40 + i))); } g.restore(); }
-  [[F(C.totalReps(S)), 'жами'], [String(C.streak(S)), 'кун узлуксиз'], [String(S.max), 'бир мартада']].forEach(([a, b], i) => { g.fillStyle = '#ffd24d'; g.font = `800 120px ${fd}`; g.fillText(a, 70 + i * 340, 1230); g.fillStyle = '#a9c4bb'; g.font = `500 28px ${ft}`; g.fillText(b, 74 + i * 340, 1280); });
+    for (let i = 1; i <= n; i++) { const d = `2027-${C.pad(m + 1)}-${C.pad(i)}`, s = chm ? H.status(S, d) : C.status(S, d), k = (i - 1) % 5; g.strokeStyle = col[!chm && C.isTest(S, d) && s === 'done' ? 'test' : s]; g.lineWidth = 2.6; g.stroke(new Path2D(stroke(6 + Math.floor((i - 1) / 5) * 49 + k * 9, 34, i, k === 4, m * 40 + i))); } g.restore(); }
+  (chm ? [[F(H.total(S)), 'жами'], [String(H.days(S)), 'машғулот'], [String(H.best(S)), 'бир мартада']] : [[F(C.totalReps(S)), 'жами'], [String(C.streak(S)), 'кун узлуксиз'], [String(S.max), 'бир мартада']]).forEach(([a, b], i) => { g.fillStyle = '#ffd24d'; g.font = `800 120px ${fd}`; g.fillText(a, 70 + i * 340, 1230); g.fillStyle = '#a9c4bb'; g.font = `500 28px ${ft}`; g.fillText(b, 74 + i * 340, 1280); });
   return new Promise(r => c.toBlob(r, 'image/png'));
 }
 const A = {
+  cstart: startChair, cday: d => openSheet('cday', d), cmonth: m => openSheet('cmonth', +m), wm: k => { wmode = k; render(); },
+  savecday: d => { const p = H.plan(S, d), e = S.ch.log[d], it = e ? e.i : p.items, i = it.map((x, j) => ({ v: x.v, n: val('cv' + j) })).filter(x => x.n), test = e ? e.m : p.ct === 'test'; if (!i.length) return toast('Сонни киритинг'); if (S.sess?.d === d && S.sess.p.chair) S.sess = null; S.ch.log[d] = { i, p: e?.p || p.total, t: e?.t || p.ct, ts: Date.now(), ...(test ? { m: i[0].n } : {}) }; if (test) H.setTest(S, d, i[0].n); after('Сақланди'); },
+  delcday: d => { H.del(S, d); after('Ўчирилди'); }, savechair: () => { const m = val('cdip'); if (!m) return toast('Сонни киритинг'); H.setStart(S, m); after('Стул режаси янгиланди'); },
   tab: k => { scrollMem[tab] = scrollY; tab = k; render(); scrollTo(0, k === 'today' ? 0 : scrollMem[k] || 0); }, sheet: k => openSheet(k), close: closeSheet, month: m => openSheet('month', +m), day: d => openSheet('day', d), var: k => openSheet('var', k),
   start: () => { inSess = true; startSess(); }, resume: () => { const q = S.sess; inSess = true; if (['warm', 'rest'].includes(q.phase) && q.until < Date.now()) { q.phase = 'set'; } N.awake(true); render(); }, lighter: () => { closeSheet(); inSess = true; startSess(true); },
   pause: () => { const q = S.sess; if (q.phase === 'set' && $('#sv')) q.val = val('sv'); inSess = false; N.awake(false); if (!q.done.length) S.sess = null; save(); render(); },
   warmnext: warmNext, warmskip: toSet, setdone: setDone, restskip: toSet, 'rest+': n => { const q = S.sess; q.until += n * 1000; q.len += +n; N.restNotif(q.until - Date.now(), `${q.i + 1}-ёндашув`); save(); render(); }, 'rest-': n => { const q = S.sess; q.until = Math.max(Date.now() + 1000, q.until - n * 1000); N.restNotif(q.until - Date.now(), `${q.i + 1}-ёндашув`); save(); tickSess(); },
-  fb: f => finish(f), painend: () => { if (S.sess.p.type === 'test') { S.sess = null; inSess = false; S.k = Math.max(.55, S.k * .85); N.awake(false); save(); render(); return toast('Синов тўхтатилди. Оғриқ ўтмаса, шифокорга кўрининг.'); } finish('hard', true); },
+  fb: f => finish(f), painend: () => { if (S.sess.p.type === 'test') { if (S.sess.p.chair) S.ch.lv.dip = Math.max(1, S.ch.lv.dip * .8); else S.k = Math.max(.55, S.k * .85); S.sess = null; inSess = false; N.awake(false); save(); render(); return toast('Синов тўхтатилди. Оғриқ ўтмаса, шифокорга кўрининг.'); } finish('hard', true); },
   savequick: () => { const n = val('qn'); if (!n) return toast('Сонни киритинг'); logDay(T(), n, $('#qv')?.value); }, saveextra: () => { const e = S.log[T()], n = val('xn'); if (!n) return toast('Сонни киритинг'); if (!e.p) e.p = C.plan(S, T()).total; e.x = (e.x || 0) + n; if (e.s === 'rest') e.s = 'done'; after(`${n} та қўшилди`); },
-  saveday: d => logDay(d, val('dv')), delday: d => { delDay(d); after('Ўчирилди'); }, rest: d => { if (C.restLeft(S, d) <= 0) return; if (S.sess?.d === d) S.sess = null; S.log[d] = { r: [], s: 'rest', p: C.plan(S, d).total, ts: Date.now() }; after('Дам куни белгиланди'); },
-  min: () => { S.sess = null; const p = C.plan(S, T()); S.log[T()] = { r: [5], v: 'wall', p: Math.max(11, p.total), t: p.type, s: 'min', ts: Date.now() }; after('Серия сақланди'); },
+  saveday: d => logDay(d, val('dv')), delday: d => { delDay(d); after('Ўчирилди'); }, rest: d => { if (C.restLeft(S, d) <= 0) return; if (S.sess?.d === d && !S.sess.p.chair) S.sess = null; S.log[d] = { r: [], s: 'rest', p: C.plan(S, d).total, ts: Date.now() }; after('Дам куни белгиланди'); },
+  min: () => { if (!S.sess?.p.chair) S.sess = null; const p = C.plan(S, T()); S.log[T()] = { r: [5], v: 'wall', p: Math.max(11, p.total), t: p.type, s: 'min', ts: Date.now() }; after('Серия сақланди'); },
   savebody: () => { const g = i => parseFloat(String($('#' + i).value).replace(',', '.')) || 0, o = { d: T(), chest: g('bc'), arm: g('ba'), w: g('bw') }; if (!o.chest && !o.arm && !o.w) return toast('Камида битта ўлчов киритинг'); S.body = S.body.filter(b => b.d !== o.d).concat(o).sort((a, b) => a.d < b.d ? -1 : 1); after('Сақланди'); },
   saveplan: () => { const m = val('smax'), g = Math.min(500000, parseInt($('#sgoal').value, 10) || 0); if (!m || g < 100) return toast('Сонларни текширинг'); if (m !== S.max) { S.max = m; S.k = 1; if (!S.tests.length) S.m0 = m; } if (g !== S.yearGoal) S.yearGoal = g; else if (!S.tests.length) S.yearGoal = C.calcGoal(S); after('Режа янгиланди'); },
-  testnotif: async () => { const r = await N.testNotif(); toast(r === 'ok' ? '3 сониядан кейин келади' : r === 'no' ? 'Телефон созламаларида эслатмага рухсат беринг' : 'Эслатма фақат телефонда ишлайди'); }, export: () => N.exportFile(S).catch(() => { }), share: async () => { await document.fonts.ready; N.sharePng(await poster(), `${C.activeDays(S)} кун, ${F(C.totalReps(S))} та отжимания`).catch(() => { }); },
-  reset: () => { S = C.fresh(); inSess = false; tab = 'today'; closeSheet(); save(); render(); }, startnow: () => { S.start = T() < '2027-01-01' ? T() : S.start; S.yearGoal = C.calcGoal(S); after('Биринчи кун бугун'); },
-  onb: async () => { if (!$('#oh').checked) return toast('Аввал соғлиқ бандини тасдиқланг'); const m = val('om'); S.m0 = S.max = Math.max(1, m); S.set.morning = $('#ot').value || S.set.morning; S.set.evening = $('#oe').value || S.set.evening; const n = T(); S.start = n > '2027-01-03' && n <= C.END ? n : C.DEF_START; S.yearGoal = C.calcGoal(S); S.onboarded = true; save(); render(); scrollTo(0, 0); await N.askPerm(); N.reschedule(S, 100); },
+  testnotif: async () => { const r = await N.testNotif(); toast(r === 'ok' ? '3 сониядан кейин келади' : r === 'no' ? 'Телефон созламаларида эслатмага рухсат беринг' : 'Эслатма фақат телефонда ишлайди'); }, export: () => N.exportFile(S).catch(() => { }), share: async () => { await document.fonts.ready; N.sharePng(await poster(), wmode === 'chair' ? `Стул челленджи: ${H.days(S)} машғулот` : `${C.activeDays(S)} кун, ${F(C.totalReps(S))} та отжимания`).catch(() => { }); },
+  reset: () => { S = H.ensure(C.fresh()); wmode = 'push'; inSess = false; tab = 'today'; closeSheet(); save(); render(); }, startnow: () => { S.start = T() < '2027-01-01' ? T() : S.start; S.ch.start = S.start; S.yearGoal = C.calcGoal(S); after('Биринчи кун бугун'); },
+  onb: async () => { if (!$('#oh').checked) return toast('Аввал соғлиқ бандини тасдиқланг'); const m = val('om'); S.m0 = S.max = Math.max(1, m); S.set.morning = $('#ot').value || S.set.morning; S.set.evening = $('#oe').value || S.set.evening; const n = T(); S.start = n > '2027-01-03' && n <= C.END ? n : C.DEF_START; S.yearGoal = C.calcGoal(S); S.ch.start = S.start; S.onboarded = true; save(); render(); scrollTo(0, 0); await N.askPerm(); N.reschedule(S, 100); },
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const [a, ...r] = b.dataset.a.split(':'); A[a]?.(r.join(':')); });
 let hold; const stop = () => { clearTimeout(hold); hold = 0; };
@@ -277,11 +325,12 @@ document.addEventListener('keydown', e => { const b = e.target.closest?.('[data-
 ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach(n => addEventListener(n, stop, true)); document.addEventListener('contextmenu', e => { if (e.target.closest('[data-h]')) e.preventDefault(); });
 document.addEventListener('focusin', e => { if (e.target.matches('.step input')) e.target.select(); });
 document.addEventListener('change', e => {
-  const t = e.target; if (t.dataset.c) { S.set[t.dataset.c] = t.type === 'checkbox' ? t.checked : t.value || S.set[t.dataset.c]; save(); N.reschedule(S); if (t.dataset.c === 'remind' && t.checked) N.askPerm().then(() => N.reschedule(S)); }
+  const t = e.target; if (t.dataset.ch) { S.ch.on = t.checked; if (!t.checked) { wmode = 'push'; if (S.sess?.p.chair) S.sess = null; } save(); N.reschedule(S); render(); }
+  if (t.dataset.c) { S.set[t.dataset.c] = t.type === 'checkbox' ? t.checked : t.value || S.set[t.dataset.c]; save(); N.reschedule(S); if (t.dataset.c === 'remind' && t.checked) N.askPerm().then(() => N.reschedule(S)); }
   if (t.id === 'oh') ob.h = t.checked;
-  if (t.id === 'imp' && t.files[0]) { const r = new FileReader(); r.onload = () => { try { const o = JSON.parse(r.result); if (!o || typeof o.log !== 'object' || !o.start || !o.set) throw 0; const f = C.fresh(); S = { ...f, ...o, set: { ...f.set, ...o.set }, sess: null, onboarded: true }; inSess = false; after('Маълумот тикланди'); } catch (x) { toast('Бу файл захира файли эмас'); } }; r.readAsText(t.files[0]); }
+  if (t.id === 'imp' && t.files[0]) { const r = new FileReader(); r.onload = () => { try { const o = JSON.parse(r.result); if (!o || typeof o.log !== 'object' || !o.start || !o.set) throw 0; const f = C.fresh(); S = { ...f, ...o, set: { ...f.set, ...o.set }, sess: null, onboarded: true }; H.ensure(S); inSess = false; after('Маълумот тикланди'); } catch (x) { toast('Бу файл захира файли эмас'); } }; r.readAsText(t.files[0]); }
 });
 N.onBack(() => { if (sheet) { closeSheet(); return true; } if (inSess) { A.pause(); return true; } if (S.onboarded && tab !== 'today') { A.tab('today'); return true; } return false; });
-function newDay() { if (T() !== lastDay && !(inSess && S.sess)) { lastDay = T(); if (S.sess && S.sess.d !== T()) { const q = S.sess, t = q.done.reduce((a, b) => a + b, 0); if (t) put(q.d, { r: q.done, v: q.p.v, p: q.p.total, t: q.p.type, s: 'done', ...(q.p.type === 'test' ? { m: q.done[0] } : {}) }); S.sess = null; inSess = false; } enter(); render(); } }
+function newDay() { if (T() !== lastDay && !(inSess && S.sess)) { lastDay = T(); if (S.sess && S.sess.d !== T()) { const q = S.sess, t = q.done.reduce((a, b) => a + b, 0); if (t && q.p.chair) H.finish(S, q.p, q.done, 'ok'); else if (t) put(q.d, { r: q.done, v: q.p.v, p: q.p.total, t: q.p.type, s: 'done', ...(q.p.type === 'test' ? { m: q.done[0] } : {}) }); S.sess = null; inSess = false; } enter(); render(); } }
 function enter() { const g = S.onboarded ? C.comeback(S) : 0; if (g) toast(`${g} кун танаффус бўлди. Юклама енгиллаштирилди.`); save(); N.reschedule(S); }
-(async () => { S = await N.loadState(); if (S.sess && S.sess.d !== T()) { lastDay = S.sess.d; newDay(); } else { if (S.onboarded) enter(); render(); } setInterval(() => { tickSess(); }, 200); setInterval(newDay, 20000); N.onResume(() => { newDay(); tickSess(); if (S.onboarded) save(); }); window.__S = () => S; })();
+(async () => { S = H.ensure(await N.loadState()); if (S.sess && S.sess.d !== T()) { lastDay = S.sess.d; newDay(); } else { if (S.onboarded) enter(); render(); } setInterval(() => { tickSess(); }, 200); setInterval(newDay, 20000); N.onResume(() => { newDay(); tickSess(); if (S.onboarded) save(); }); window.__S = () => S; })();

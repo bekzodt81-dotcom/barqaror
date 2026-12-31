@@ -26,7 +26,7 @@ jobs:
       - name: Paketlar
         run: |
           npm ci || npm install
-          node ci/test.mjs
+          npm test
           npm run build
 
       - name: Android loyihasi
