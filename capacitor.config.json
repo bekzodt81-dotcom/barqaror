@@ -1,0 +1,1 @@
+{ "appId": "uz.uzim.app", "appName": "Ўзим", "webDir": "www", "backgroundColor": "#f4f9f8", "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_uzim", "iconColor": "#0b7f80" } } }
