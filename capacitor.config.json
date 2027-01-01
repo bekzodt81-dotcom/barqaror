@@ -1,0 +1,1 @@
+{ "appId": "uz.qarzdaftari.app", "appName": "Қарз дафтари", "webDir": "www", "backgroundColor": "#fbfdff", "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_qarz", "iconColor": "#2346b8" } } }
