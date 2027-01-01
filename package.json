@@ -1,0 +1,22 @@
+{
+  "name": "imzo",
+  "version": "1.0.0",
+  "description": "Имзо: ҳужжат расмига имзо ва ёзув",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node ci/build.mjs", "test": "node --test ci/ink.test.mjs" },
+  "dependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/app": "^6.0.3",
+    "@capacitor/core": "^6.2.4",
+    "@capacitor/filesystem": "^6.0.4",
+    "@capacitor/preferences": "^6.0.4",
+    "@capacitor/share": "^6.0.4",
+    "@fontsource-variable/golos-text": "^5.0.0",
+    "@fontsource/arimo": "^5.0.0",
+    "@fontsource/caveat": "^5.0.0",
+    "@fontsource/tinos": "^5.0.0",
+    "perfect-freehand": "^1.2.2"
+  },
+  "devDependencies": { "@capacitor/assets": "^3.0.5", "@capacitor/cli": "^6.2.4", "esbuild": "^0.24.2" }
+}

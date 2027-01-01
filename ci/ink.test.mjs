@@ -1,0 +1,6 @@
+import test from 'node:test'; import A from 'node:assert/strict'; import * as K from '../src/ink.js';
+test('чизиқ контури', () => { const p = Array.from({ length: 20 }, (_, i) => [i * 5, 50 + Math.sin(i) * 20]); const d = K.strokePath(p, 6); A.match(d, /^M.*Z$/); A.ok(!d.includes('NaN')); A.ok(K.strokePath([[5, 5]], 6)); });
+test('қоғоздаги имзо соя устида ажралади', () => { const w = 300, h = 200, px = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = 235 - x * .4, ink = Math.abs(y - 100) < 4 && x > 60 && x < 240; px.set(ink ? [30, 40, 110, 255] : [v, v, v, 255], (y * w + x) * 4); } const r = K.extract(px, w, h); A.ok(r.w > 175 && r.w < 200, r.w); A.ok(r.h < 20); A.equal(r.a[0], 0); A.ok(r.a[Math.floor(r.h / 2) * r.w + 90] > 200); });
+test('бўш қоғоз имзо эмас', () => A.equal(K.extract(new Uint8ClampedArray(200 * 100 * 4).fill(240), 200, 100), null));
+test('буриш 4 марта асл жойига қайтаради', () => { let l = { x: 100, y: 40, rot: 10 }, W = 400, H = 300; for (let i = 0; i < 4; i++) { l = K.turn(l, W, H); [W, H] = [H, W]; } A.equal(l.x, 100); A.equal(l.y, 40); A.equal(l.rot, 10); });
+test('ичида/ташида', () => { A.ok(K.inside({ x: 50, y: 50, rot: 90 }, { w: 40, h: 10 }, 50, 65)); A.ok(!K.inside({ x: 50, y: 50, rot: 90 }, { w: 40, h: 10 }, 65, 50)); });
