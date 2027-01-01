@@ -10,6 +10,8 @@ PERM = ''.join(f'<uses-permission android:name="android.permission.{p}"/>\n    '
 PERM += '<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>\n    '
 Q = '<queries><intent><action android:name="android.media.action.IMAGE_CAPTURE"/></intent><intent><action android:name="android.intent.action.DIAL"/><data android:scheme="tel"/></intent></queries>\n    '
 t = t.replace('<application', PERM + Q + '<application', 1).replace('<activity', '<activity android:screenOrientation="portrait"', 1)
+t = t.replace('android:allowBackup="true"', 'android:allowBackup="false"')  # маълумот Google нусхасига тушмасин
+assert 'allowBackup="false"' in t
 man.write_text(t, encoding='utf-8')
 g = pathlib.Path('android/app/build.gradle')
 s = g.read_text(); n = os.environ.get('GITHUB_RUN_NUMBER', '1')
